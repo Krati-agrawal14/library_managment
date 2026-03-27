@@ -1,0 +1,1 @@
+source /path/to/library-management-system/database/schema.sql

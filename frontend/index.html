@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LibraryOS — Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div id="app">
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="screen active">
+    <div class="login-bg">
+      <div class="login-orb orb1"></div>
+      <div class="login-orb orb2"></div>
+      <div class="login-orb orb3"></div>
+    </div>
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">📚</div>
+        <h1 class="brand-name">LibraryOS</h1>
+        <p class="brand-sub">Management System</p>
+      </div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>User ID</label>
+          <input type="text" id="loginUsername" placeholder="Enter your user ID" required autocomplete="username"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-pw-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter password" required autocomplete="current-password"/>
+            <button type="button" class="pw-toggle" onclick="togglePw('loginPassword',this)">👁</button>
+          </div>
+        </div>
+        <div id="loginError" class="error-msg hidden"></div>
+        <button type="submit" class="btn-primary btn-full" id="loginBtn">Sign In</button>
+      </form>
+      <p class="login-hint">Admin: <b>adm</b> / User: <b>user</b> — Password: <b>password</b></p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="screen">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <span class="brand-icon-sm">📚</span>
+          <span class="sidebar-brand-text">LibraryOS</span>
+        </div>
+        <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+      </div>
+      <div class="user-badge">
+        <div class="avatar" id="sidebarAvatar">A</div>
+        <div>
+          <div class="user-name" id="sidebarName">Admin</div>
+          <div class="user-role" id="sidebarRole">Administrator</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </a>
+        <div class="nav-section-label">Transactions</div>
+        <a class="nav-item" data-page="checkAvailability" onclick="navigate('checkAvailability')">
+          <span class="nav-icon">🔍</span> Book Availability
+        </a>
+        <a class="nav-item" data-page="issueBook" onclick="navigate('issueBook')">
+          <span class="nav-icon">📤</span> Issue Book
+        </a>
+        <a class="nav-item" data-page="returnBook" onclick="navigate('returnBook')">
+          <span class="nav-icon">📥</span> Return Book
+        </a>
+        <a class="nav-item" data-page="payFine" onclick="navigate('payFine')">
+          <span class="nav-icon">💳</span> Pay Fine
+        </a>
+        <div class="nav-section-label">Reports</div>
+        <a class="nav-item" data-page="masterBooks" onclick="navigate('masterBooks')">
+          <span class="nav-icon">📗</span> Master — Books
+        </a>
+        <a class="nav-item" data-page="masterMovies" onclick="navigate('masterMovies')">
+          <span class="nav-icon">🎬</span> Master — Movies
+        </a>
+        <a class="nav-item" data-page="masterMemberships" onclick="navigate('masterMemberships')">
+          <span class="nav-icon">🪪</span> Memberships
+        </a>
+        <a class="nav-item" data-page="activeIssues" onclick="navigate('activeIssues')">
+          <span class="nav-icon">📋</span> Active Issues
+        </a>
+        <a class="nav-item" data-page="overdueReturns" onclick="navigate('overdueReturns')">
+          <span class="nav-icon">⚠️</span> Overdue Returns
+        </a>
+        <a class="nav-item" data-page="issueRequests" onclick="navigate('issueRequests')">
+          <span class="nav-icon">📩</span> Issue Requests
+        </a>
+        <!-- Admin-only Maintenance -->
+        <div class="nav-section-label admin-only" id="navMaintenance">Maintenance</div>
+        <a class="nav-item admin-only" data-page="addMembership" onclick="navigate('addMembership')">
+          <span class="nav-icon">➕</span> Add Membership
+        </a>
+        <a class="nav-item admin-only" data-page="updateMembership" onclick="navigate('updateMembership')">
+          <span class="nav-icon">✏️</span> Update Membership
+        </a>
+        <a class="nav-item admin-only" data-page="addBook" onclick="navigate('addBook')">
+          <span class="nav-icon">📚</span> Add Book/Movie
+        </a>
+        <a class="nav-item admin-only" data-page="updateBook" onclick="navigate('updateBook')">
+          <span class="nav-icon">🔧</span> Update Book/Movie
+        </a>
+        <a class="nav-item admin-only" data-page="userManagement" onclick="navigate('userManagement')">
+          <span class="nav-icon">👥</span> User Management
+        </a>
+      </nav>
+      <button class="btn-logout" onclick="handleLogout()">⎋ Log Out</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <header class="topbar">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-right">
+          <div class="topbar-user">
+            <div class="avatar-sm" id="topbarAvatar">A</div>
+            <span id="topbarName">Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE CONTAINER -->
+      <div class="page-container">
+
+        <!-- DASHBOARD PAGE -->
+        <div class="page active" id="page-dashboard">
+          <div class="page-header"><h2>Dashboard</h2><p>Welcome back! Here's what's happening.</p></div>
+          <div class="stats-grid" id="dashboardStats">
+            <div class="stat-card stat-blue"><div class="stat-icon">📗</div><div class="stat-body"><div class="stat-value" id="stat-books">—</div><div class="stat-label">Total Books</div></div></div>
+            <div class="stat-card stat-purple"><div class="stat-icon">🎬</div><div class="stat-body"><div class="stat-value" id="stat-movies">—</div><div class="stat-label">Total Movies</div></div></div>
+            <div class="stat-card stat-green"><div class="stat-icon">✅</div><div class="stat-body"><div class="stat-value" id="stat-available">—</div><div class="stat-label">Available Items</div></div></div>
+            <div class="stat-card stat-orange"><div class="stat-icon">📤</div><div class="stat-body"><div class="stat-value" id="stat-issued">—</div><div class="stat-label">Active Issues</div></div></div>
+            <div class="stat-card stat-red"><div class="stat-icon">⚠️</div><div class="stat-body"><div class="stat-value" id="stat-overdue">—</div><div class="stat-label">Overdue Items</div></div></div>
+            <div class="stat-card stat-teal"><div class="stat-icon">🪪</div><div class="stat-body"><div class="stat-value" id="stat-members">—</div><div class="stat-label">Active Members</div></div></div>
+            <div class="stat-card stat-rose"><div class="stat-icon">💰</div><div class="stat-body"><div class="stat-value" id="stat-fines">—</div><div class="stat-label">Pending Fines (₹)</div></div></div>
+            <div class="stat-card stat-amber"><div class="stat-icon">📩</div><div class="stat-body"><div class="stat-value" id="stat-requests">—</div><div class="stat-label">Pending Requests</div></div></div>
+          </div>
+          <div class="dash-section">
+            <div class="section-header"><h3>Recent Overdue Returns</h3></div>
+            <div class="table-wrap"><table id="dashOverdueTable"><thead><tr><th>Member</th><th>Book/Movie</th><th>Due Date</th><th>Days Late</th><th>Fine (₹)</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- CHECK AVAILABILITY -->
+        <div class="page" id="page-checkAvailability">
+          <div class="page-header"><h2>Book Availability</h2><p>Search books or movies by name or author</p></div>
+          <div class="card">
+            <div class="form-row">
+              <div class="form-group flex1">
+                <label>Book / Movie Name</label>
+                <input type="text" id="searchName" placeholder="Enter name..." oninput="liveSearch()"/>
+              </div>
+              <div class="form-group flex1">
+                <label>Author Name</label>
+                <select id="searchAuthor" onchange="liveSearch()"><option value="">All Authors</option></select>
+              </div>
+              <div class="form-group flex1">
+                <label>Type</label>
+                <select id="searchType" onchange="liveSearch()">
+                  <option value="">All</option><option value="book">Books</option><option value="movie">Movies</option>
+                </select>
+              </div>
+              <div class="form-group flex1">
+                <label>Category</label>
+                <select id="searchCategory" onchange="liveSearch()">
+                  <option value="">All Categories</option>
+                  <option>Science</option><option>Economics</option><option>Fiction</option>
+                  <option>Children</option><option>Personal Development</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="searchResultsTable">
+              <thead><tr><th></th><th>Serial No</th><th>Name</th><th>Author</th><th>Category</th><th>Type</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="searchSelectionBar" class="selection-bar hidden">
+            <span id="selectedItemInfo">No item selected</span>
+            <button class="btn-primary" onclick="goIssueFromSearch()">Issue This Item →</button>
+            <button class="btn-outline" onclick="goRequestFromSearch()">Place Request</button>
+          </div>
+        </div>
+
+        <!-- ISSUE BOOK -->
+        <div class="page" id="page-issueBook">
+          <div class="page-header"><h2>Issue Book / Movie</h2><p>Issue an item to a library member</p></div>
+          <div class="card form-card">
+            <div class="form-row">
+              <div class="form-group flex2">
+                <label>Book / Movie Name <span class="req">*</span></label>
+                <select id="issueItemSelect" onchange="onIssueItemSelect()"><option value="">— Select Item —</option></select>
+              </div>
+              <div class="form-group flex1">
+                <label>Author (auto-filled)</label>
+                <input type="text" id="issueAuthor" readonly class="readonly-field" placeholder="Auto-filled"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex1">
+                <label>Membership <span class="req">*</span></label>
+                <select id="issueMembership"><option value="">— Select Member —</option></select>
+              </div>
+              <div class="form-group flex1">
+                <label>Issue Date <span class="req">*</span></label>
+                <input type="date" id="issueDate" onchange="autoFillReturnDate()"/>
+              </div>
+              <div class="form-group flex1">
+                <label>Return Date (max 15 days)</label>
+                <input type="date" id="issueReturnDate"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Remarks (optional)</label>
+              <textarea id="issueRemarks" rows="2" placeholder="Any notes..."></textarea>
+            </div>
+            <div id="issueError" class="error-msg hidden"></div>
+            <div class="form-actions">
+              <button class="btn-primary" onclick="submitIssue()">✓ Confirm Issue</button>
+              <button class="btn-ghost" onclick="resetIssueForm()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RETURN BOOK -->
+        <div class="page" id="page-returnBook">
+          <div class="page-header"><h2>Return Book / Movie</h2><p>Process a book or movie return</p></div>
+          <div class="card form-card">
+            <div class="form-row">
+              <div class="form-group flex2">
+                <label>Book / Movie Name <span class="req">*</span></label>
+                <select id="returnItemSelect" onchange="onReturnItemSelect()"><option value="">— Select Item —</option></select>
+              </div>
+              <div class="form-group flex1">
+                <label>Author (auto-filled)</label>
+                <input type="text" id="returnAuthor" readonly class="readonly-field"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex1">
+                <label>Serial No <span class="req">*</span></label>
+                <input type="text" id="returnSerial" readonly class="readonly-field" placeholder="Auto-filled from selection"/>
+              </div>
+              <div class="form-group flex1">
+                <label>Issue Date (auto-filled)</label>
+                <input type="text" id="returnIssueDate" readonly class="readonly-field"/>
+              </div>
+              <div class="form-group flex1">
+                <label>Return Date</label>
+                <input type="date" id="returnDate"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Remarks (optional)</label>
+              <textarea id="returnRemarks" rows="2"></textarea>
+            </div>
+            <div id="returnError" class="error-msg hidden"></div>
+            <div class="form-actions">
+              <button class="btn-primary" onclick="submitReturn()">✓ Confirm Return</button>
+              <button class="btn-ghost" onclick="resetReturnForm()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAY FINE -->
+        <div class="page" id="page-payFine">
+          <div class="page-header"><h2>Pay Fine</h2><p>Process overdue fines before completing returns</p></div>
+          <div class="card form-card">
+            <div class="form-group">
+              <label>Search Overdue Transaction</label>
+              <select id="fineTransactionSelect" onchange="onFineTransactionSelect()"><option value="">— Select Overdue Item —</option></select>
+            </div>
+            <div class="fine-details" id="fineDetails" style="display:none">
+              <div class="form-row">
+                <div class="form-group flex1"><label>Book Name</label><input type="text" id="fineBookName" readonly class="readonly-field"/></div>
+                <div class="form-group flex1"><label>Author</label><input type="text" id="fineAuthor" readonly class="readonly-field"/></div>
+                <div class="form-group flex1"><label>Serial No</label><input type="text" id="fineSerial" readonly class="readonly-field"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group flex1"><label>Issue Date</label><input type="text" id="fineIssueDate" readonly class="readonly-field"/></div>
+                <div class="form-group flex1"><label>Due Date</label><input type="text" id="fineDueDate" readonly class="readonly-field"/></div>
+                <div class="form-group flex1"><label>Actual Return Date</label><input type="date" id="fineActualReturn"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group flex1">
+                  <label>Fine Calculated (₹)</label>
+                  <input type="text" id="fineAmount" readonly class="readonly-field fine-highlight"/>
+                </div>
+                <div class="form-group flex1 flex-center">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="finePaidCheck"/>
+                    <span>Fine Paid</span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Remarks (optional)</label>
+                <textarea id="fineRemarks" rows="2"></textarea>
+              </div>
+              <div id="fineError" class="error-msg hidden"></div>
+              <div class="form-actions">
+                <button class="btn-primary" onclick="submitPayFine()">✓ Confirm Return &amp; Pay Fine</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORTS: MASTER BOOKS -->
+        <div class="page" id="page-masterBooks">
+          <div class="page-header"><h2>Master List of Books</h2>
+            <div class="page-header-actions">
+              <input class="search-input" id="filterBooks" placeholder="🔍 Search books..." oninput="filterTable('booksTable',this.value)"/>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="booksTable">
+              <thead><tr><th>Serial No</th><th>Name</th><th>Author</th><th>Category</th><th>Status</th><th>Cost (₹)</th><th>Procured</th><th>Qty</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REPORTS: MASTER MOVIES -->
+        <div class="page" id="page-masterMovies">
+          <div class="page-header"><h2>Master List of Movies</h2>
+            <div class="page-header-actions">
+              <input class="search-input" id="filterMovies" placeholder="🔍 Search movies..." oninput="filterTable('moviesTable',this.value)"/>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="moviesTable">
+              <thead><tr><th>Serial No</th><th>Name</th><th>Author/Director</th><th>Category</th><th>Status</th><th>Cost (₹)</th><th>Procured</th><th>Qty</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REPORTS: MEMBERSHIPS -->
+        <div class="page" id="page-masterMemberships">
+          <div class="page-header"><h2>Master List of Memberships</h2>
+            <div class="page-header-actions">
+              <input class="search-input" id="filterMembers" placeholder="🔍 Search members..." oninput="filterTable('membershipsTable',this.value)"/>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="membershipsTable">
+              <thead><tr><th>Membership ID</th><th>Name</th><th>Contact</th><th>Address</th><th>Aadhar No</th><th>Start</th><th>End</th><th>Status</th><th>Pending Fine</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REPORTS: ACTIVE ISSUES -->
+        <div class="page" id="page-activeIssues">
+          <div class="page-header"><h2>Active Issues</h2><p>All currently issued books and movies</p></div>
+          <div class="table-wrap">
+            <table id="activeIssuesTable">
+              <thead><tr><th>Serial No</th><th>Name</th><th>Member</th><th>Membership ID</th><th>Issue Date</th><th>Due Date</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REPORTS: OVERDUE RETURNS -->
+        <div class="page" id="page-overdueReturns">
+          <div class="page-header"><h2>Overdue Returns</h2><p>Items not returned by due date</p></div>
+          <div class="table-wrap">
+            <table id="overdueTable">
+              <thead><tr><th>Serial No</th><th>Book Name</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Days Late</th><th>Fine (₹)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REPORTS: ISSUE REQUESTS -->
+        <div class="page" id="page-issueRequests">
+          <div class="page-header"><h2>Pending Issue Requests</h2><p>Requests placed for unavailable items</p></div>
+          <div class="table-wrap">
+            <table id="requestsTable">
+              <thead><tr><th>Membership ID</th><th>Member Name</th><th>Book/Movie</th><th>Requested Date</th><th>Status</th><th>Fulfilled</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MAINTENANCE: ADD MEMBERSHIP -->
+        <div class="page" id="page-addMembership">
+          <div class="page-header"><h2>Add Membership</h2><p>Register a new library member</p></div>
+          <div class="card form-card">
+            <div class="form-row">
+              <div class="form-group flex1"><label>First Name <span class="req">*</span></label><input type="text" id="addMemFirstName" placeholder="First name"/></div>
+              <div class="form-group flex1"><label>Last Name <span class="req">*</span></label><input type="text" id="addMemLastName" placeholder="Last name"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex1"><label>Contact Number</label><input type="tel" id="addMemContact" placeholder="Phone number"/></div>
+              <div class="form-group flex2"><label>Contact Address</label><input type="text" id="addMemAddress" placeholder="Full address"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex1"><label>Aadhar Card No</label><input type="text" id="addMemAadhar" placeholder="XXXX-XXXX-XXXX"/></div>
+              <div class="form-group flex1"><label>Start Date</label><input type="date" id="addMemStartDate" onchange="calcMembershipEnd()"/></div>
+            </div>
+            <div class="form-group">
+              <label>Membership Duration <span class="req">*</span></label>
+              <div class="radio-group">
+                <label class="radio-label"><input type="radio" name="addMemDuration" value="6_months" checked onchange="calcMembershipEnd()"/> 6 Months</label>
+                <label class="radio-label"><input type="radio" name="addMemDuration" value="1_year" onchange="calcMembershipEnd()"/> 1 Year</label>
+                <label class="radio-label"><input type="radio" name="addMemDuration" value="2_years" onchange="calcMembershipEnd()"/> 2 Years</label>
+              </div>
+            </div>
+            <div class="form-group"><label>End Date (auto-calculated)</label><input type="text" id="addMemEndDate" readonly class="readonly-field"/></div>
+            <div id="addMemError" class="error-msg hidden"></div>
+            <div class="form-actions">
+              <button class="btn-primary" onclick="submitAddMembership()">✓ Add Membership</button>
+              <button class="btn-ghost" onclick="resetAddMembership()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAINTENANCE: UPDATE MEMBERSHIP -->
+        <div class="page" id="page-updateMembership">
+          <div class="page-header"><h2>Update Membership</h2><p>Extend or cancel an existing membership</p></div>
+          <div class="card form-card">
+            <div class="form-group">
+              <label>Membership Number <span class="req">*</span></label>
+              <input type="text" id="updMemNumber" placeholder="e.g. MEM-2024-001" oninput="lookupMembership()"/>
+            </div>
+            <div id="updMemDetails" style="display:none">
+              <div class="form-row">
+                <div class="form-group flex1"><label>Name</label><input type="text" id="updMemName" readonly class="readonly-field"/></div>
+                <div class="form-group flex1"><label>Current End Date</label><input type="text" id="updMemEndDate" readonly class="readonly-field"/></div>
+                <div class="form-group flex1"><label>Status</label><input type="text" id="updMemStatus" readonly class="readonly-field"/></div>
+              </div>
+              <div class="form-group">
+                <label>Action</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="updMemAction" value="extend" checked onchange="toggleUpdAction()"/> Extend Membership</label>
+                  <label class="radio-label"><input type="radio" name="updMemAction" value="cancel" onchange="toggleUpdAction()"/> Cancel Membership</label>
+                </div>
+              </div>
+              <div id="updExtendOptions">
+                <div class="form-group">
+                  <label>Extension Duration</label>
+                  <div class="radio-group">
+                    <label class="radio-label"><input type="radio" name="updExtDuration" value="6_months" checked/> 6 Months</label>
+                    <label class="radio-label"><input type="radio" name="updExtDuration" value="1_year"/> 1 Year</label>
+                    <label class="radio-label"><input type="radio" name="updExtDuration" value="2_years"/> 2 Years</label>
+                  </div>
+                </div>
+              </div>
+              <div id="updMemError" class="error-msg hidden"></div>
+              <div class="form-actions">
+                <button class="btn-primary" onclick="submitUpdateMembership()">✓ Update Membership</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAINTENANCE: ADD BOOK/MOVIE -->
+        <div class="page" id="page-addBook">
+          <div class="page-header"><h2>Add Book / Movie</h2><p>Add a new item to the library catalogue</p></div>
+          <div class="card form-card">
+            <div class="form-group">
+              <label>Type <span class="req">*</span></label>
+              <div class="radio-group">
+                <label class="radio-label"><input type="radio" name="addItemType" value="book" checked onchange="updateSerialHint()"/> Book</label>
+                <label class="radio-label"><input type="radio" name="addItemType" value="movie" onchange="updateSerialHint()"/> Movie</label>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex2"><label>Name <span class="req">*</span></label><input type="text" id="addItemName" placeholder="Book or movie title"/></div>
+              <div class="form-group flex1"><label>Author / Director <span class="req">*</span></label><input type="text" id="addItemAuthor" placeholder="Author name"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex1">
+                <label>Category <span class="req">*</span></label>
+                <select id="addItemCategory">
+                  <option value="">— Select Category —</option>
+                  <option>Science</option><option>Economics</option><option>Fiction</option>
+                  <option>Children</option><option>Personal Development</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group flex1"><label>Serial Number <span class="req">*</span></label><input type="text" id="addItemSerial" placeholder="e.g. SC(B)000005"/></div>
+              <div class="form-group flex1"><label>Quantity <span class="req">*</span></label><input type="number" id="addItemQty" value="1" min="1"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex1"><label>Cost (₹)</label><input type="number" id="addItemCost" placeholder="0.00" min="0" step="0.01"/></div>
+              <div class="form-group flex1"><label>Procurement Date</label><input type="date" id="addItemDate"/></div>
+            </div>
+            <div id="addBookError" class="error-msg hidden"></div>
+            <div class="form-actions">
+              <button class="btn-primary" onclick="submitAddBook()">✓ Add to Catalogue</button>
+              <button class="btn-ghost" onclick="resetAddBookForm()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAINTENANCE: UPDATE BOOK/MOVIE -->
+        <div class="page" id="page-updateBook">
+          <div class="page-header"><h2>Update Book / Movie</h2><p>Modify item details or status</p></div>
+          <div class="card form-card">
+            <div class="form-row">
+              <div class="form-group flex2">
+                <label>Search Book / Movie <span class="req">*</span></label>
+                <select id="updBookSelect" onchange="loadItemForUpdate()"><option value="">— Select Item —</option></select>
+              </div>
+              <div class="form-group flex1">
+                <label>Type</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="updItemType" value="book" checked/> Book</label>
+                  <label class="radio-label"><input type="radio" name="updItemType" value="movie"/> Movie</label>
+                </div>
+              </div>
+            </div>
+            <div id="updBookFields" style="display:none">
+              <div class="form-row">
+                <div class="form-group flex2"><label>Name <span class="req">*</span></label><input type="text" id="updItemName"/></div>
+                <div class="form-group flex1"><label>Author</label><input type="text" id="updItemAuthor"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group flex1">
+                  <label>Category</label>
+                  <select id="updItemCategory">
+                    <option>Science</option><option>Economics</option><option>Fiction</option>
+                    <option>Children</option><option>Personal Development</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="form-group flex1">
+                  <label>Status</label>
+                  <select id="updItemStatus">
+                    <option value="available">Available</option>
+                    <option value="issued">Issued</option>
+                    <option value="lost">Lost</option>
+                    <option value="damaged">Damaged</option>
+                  </select>
+                </div>
+                <div class="form-group flex1"><label>Cost (₹)</label><input type="number" id="updItemCost" min="0" step="0.01"/></div>
+                <div class="form-group flex1"><label>Quantity</label><input type="number" id="updItemQty" min="1"/></div>
+              </div>
+              <div class="form-group"><label>Procurement Date</label><input type="date" id="updItemDate"/></div>
+              <div id="updBookError" class="error-msg hidden"></div>
+              <div class="form-actions">
+                <button class="btn-primary" onclick="submitUpdateBook()">✓ Save Changes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAINTENANCE: USER MANAGEMENT -->
+        <div class="page" id="page-userManagement">
+          <div class="page-header"><h2>User Management</h2><p>Add or update system users</p></div>
+          <div class="two-col-layout">
+            <div class="card form-card">
+              <h3 class="form-card-title">
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="userAction" value="new" checked onchange="toggleUserAction()"/> New User</label>
+                  <label class="radio-label"><input type="radio" name="userAction" value="existing" onchange="toggleUserAction()"/> Existing User</label>
+                </div>
+              </h3>
+              <div id="newUserForm">
+                <div class="form-group"><label>Full Name <span class="req">*</span></label><input type="text" id="newUserName" placeholder="Full name"/></div>
+                <div class="form-group"><label>Username <span class="req">*</span></label><input type="text" id="newUserUsername" placeholder="Login username"/></div>
+                <div class="form-group"><label>Password <span class="req">*</span></label><input type="password" id="newUserPassword" placeholder="Password"/></div>
+                <div class="form-group">
+                  <div class="checkbox-row">
+                    <label class="checkbox-label"><input type="checkbox" id="newUserActive" checked/> <span>Active</span></label>
+                    <label class="checkbox-label"><input type="checkbox" id="newUserAdmin"/> <span>Admin</span></label>
+                  </div>
+                </div>
+                <div id="newUserError" class="error-msg hidden"></div>
+                <div class="form-actions">
+                  <button class="btn-primary" onclick="submitNewUser()">✓ Create User</button>
+                </div>
+              </div>
+              <div id="existingUserForm" style="display:none">
+                <div class="form-group"><label>Select User <span class="req">*</span></label><select id="existingUserSelect" onchange="loadUserForEdit()"><option value="">— Select User —</option></select></div>
+                <div id="existingUserFields" style="display:none">
+                  <div class="form-group"><label>Full Name</label><input type="text" id="editUserName"/></div>
+                  <div class="form-group">
+                    <div class="checkbox-row">
+                      <label class="checkbox-label"><input type="checkbox" id="editUserActive"/> <span>Active</span></label>
+                      <label class="checkbox-label"><input type="checkbox" id="editUserAdmin"/> <span>Admin</span></label>
+                    </div>
+                  </div>
+                  <div class="form-group"><label>New Password (leave blank to keep)</label><input type="password" id="editUserPassword" placeholder="Leave blank to keep current"/></div>
+                  <div id="editUserError" class="error-msg hidden"></div>
+                  <div class="form-actions">
+                    <button class="btn-primary" onclick="submitUpdateUser()">✓ Update User</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h3 class="form-card-title">All Users</h3>
+              <div class="table-wrap">
+                <table id="usersTable">
+                  <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end page-container -->
+    </div><!-- end main-content -->
+  </div><!-- end mainApp -->
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+  <!-- MODAL -->
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header"><h3 id="modalTitle"></h3><button onclick="closeModal()" class="modal-close">✕</button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
